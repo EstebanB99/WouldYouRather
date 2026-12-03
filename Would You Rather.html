@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Wild World — Would You Rather</title>
+<title>Would You Rather</title>
 <style>
 :root{
   --bg:#f3f0e5; --ink:#20352b; --muted:#647166;
@@ -42,11 +42,17 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);
 .earth-animal-animation{position:absolute;left:50%;bottom:-28%;width:min(112vw,1500px);aspect-ratio:3000/1080;
   transform:translateX(-50%);pointer-events:none}
 .earth-animal-animation svg{display:block;width:100%;height:100%;overflow:visible}
+.scene-actors.sky-scene{display:block;inset:0;opacity:1;filter:none}
+.sky-bird-animation{position:absolute;pointer-events:none;filter:drop-shadow(0 8px 12px rgba(15,28,40,.18))}
+.sky-bird-animation svg{display:block;width:100%;height:100%;overflow:visible}
+.sky-bird-one{left:8%;top:10%;width:clamp(150px,36vw,460px);aspect-ratio:16/9;animation:sky-bird-drift 8s ease-in-out infinite}
+.sky-bird-two{right:10%;top:26%;width:clamp(92px,17vw,210px);aspect-ratio:636/595;animation:sky-bird-drift 6s ease-in-out -2s infinite}
 #journey-scene[data-stage="earth"] .scene-orb{width:clamp(54px,9vw,100px);height:clamp(54px,9vw,100px);
   border-radius:50%;font-size:0;background:radial-gradient(circle,#fff5c7 0 42%,#f7b84a 43% 68%,transparent 70%);
   box-shadow:0 0 34px rgba(255,215,112,.58)}
 .scene.arrive{animation:scene-arrive .9s ease-out}
 @keyframes actor-drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes sky-bird-drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 @keyframes orb-drift{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
 @keyframes scene-arrive{from{opacity:.65;transform:scale(1.02);filter:blur(3px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
 #app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;max-width:1200px;margin:0 auto;padding:24px}
@@ -76,18 +82,16 @@ h1::before{content:"🌿";margin-right:10px}
 main{flex:1;min-height:0;display:flex;flex-direction:column}
 .lead{align-self:flex-start;font-size:clamp(1.6rem,4.5vw,2.6rem);font-weight:800;letter-spacing:-.02em;
   margin:0 0 16px;padding:10px 18px;border-radius:999px;background:rgba(243,240,229,.88);color:#20352b}
-.choices{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:16px;position:relative}
-.choice{position:relative;overflow:hidden;border:1px solid rgba(32,53,43,.12);border-radius:28px;padding:clamp(20px,4vw,48px);cursor:pointer;text-align:left;
-  font:inherit;font-size:clamp(1.35rem,3.4vw,2.4rem);font-weight:800;line-height:1.15;letter-spacing:-.015em;
-  display:flex;flex-direction:column;justify-content:flex-end;gap:8px;transition:transform .15s,opacity .25s,filter .25s,box-shadow .2s}
+.choices{flex:1;min-height:0;max-height:min(58vh,480px);display:grid;grid-template-columns:1fr 1fr;gap:16px;position:relative}
+.choice{position:relative;overflow:hidden;border:1px solid rgba(32,53,43,.12);border-radius:24px;padding:clamp(18px,3vw,34px);cursor:pointer;text-align:left;
+  font:inherit;font-size:clamp(1.15rem,2.4vw,1.8rem);font-weight:800;line-height:1.28;letter-spacing:-.01em;
+  display:flex;flex-direction:column;justify-content:center;gap:8px;transition:transform .15s,opacity .25s,filter .25s,box-shadow .2s}
 .choice.a{background:linear-gradient(145deg,rgba(49,91,67,.82),rgba(25,58,40,.84));color:var(--a-ink)}
 .choice.b{background:linear-gradient(145deg,rgba(165,82,46,.86),rgba(104,55,39,.88));color:var(--b-ink)}
 .choice>*{position:relative;z-index:1}
 .choice:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(32,53,43,.16)}
 .choice:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
-.choice::before{position:absolute;right:20px;top:8px;font-size:clamp(4rem,11vw,8rem);line-height:1;opacity:.16;pointer-events:none}
-.choice.a::before{content:"🦊"}
-.choice.b::before{content:"🐢"}
+.choice>span:last-child{max-width:25ch}
 .fill{position:absolute!important;z-index:0!important;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.22);
   transition:height .9s cubic-bezier(.2,.8,.2,1)}
 .choice.b .fill{background:rgba(0,0,0,.14)}
@@ -138,11 +142,13 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
   header{align-items:flex-start}
   h1{font-size:1rem}
   .hud{gap:8px}
-  .choices{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
-  .choice{border-radius:22px;padding:18px 20px;font-size:1.3rem}
+  .choices{grid-template-columns:1fr;grid-template-rows:1fr 1fr;max-height:min(62vh,460px)}
+  .choice{border-radius:20px;padding:18px 20px;font-size:1.15rem}
   .pct{font-size:3rem}
   .or{width:52px;height:52px}
-    .scene-actors{bottom:15%}
+  .scene-actors{bottom:15%}
+  .sky-bird-one{left:1%;top:10%;width:clamp(140px,54vw,300px)}
+  .sky-bird-two{right:4%;top:26%;width:clamp(86px,26vw,148px)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -403,6 +409,7 @@ const sceneOrb = document.getElementById('scene-orb');
 const sceneActors = document.getElementById('scene-actors');
 let questions = [], index = 0, answers = [], sessionId = '', isDecider = false, journeyStep = 0;
 let earthAnimalAnimation = null;
+let skyBirdAnimations = [];
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -453,7 +460,10 @@ function renderJourney(movement) {
       earthAnimalAnimation.destroy();
       earthAnimalAnimation = null;
     }
+    skyBirdAnimations.forEach(animation => animation.destroy());
+    skyBirdAnimations = [];
     if (stage.id === 'earth') {
+      sceneActors.classList.remove('sky-scene');
       sceneActors.classList.add('earth-scene');
       const animationContainer = el('div', 'earth-animal-animation');
       sceneActors.replaceChildren(animationContainer);
@@ -472,8 +482,38 @@ function renderJourney(movement) {
       } else {
         console.error('The Lottie player did not load; Earth wildlife animation is unavailable.');
       }
-    } else {
+    } else if (stage.id === 'sky') {
       sceneActors.classList.remove('earth-scene');
+      sceneActors.classList.add('sky-scene');
+      const containers = [
+        el('div', 'sky-bird-animation sky-bird-one'),
+        el('div', 'sky-bird-animation sky-bird-two')
+      ];
+      const paths = [
+        'https://lottie.host/f5562a59-54a5-4369-9954-7925f58bc9ae/xiqDV4OAEE.json',
+        'https://lottie.host/a7df3533-e6ae-45e3-8d02-b60837a4591b/kelM342QfO.json'
+      ];
+      sceneActors.replaceChildren(...containers);
+      if (window.lottie) {
+        skyBirdAnimations = containers.map((container, i) => {
+          const animation = window.lottie.loadAnimation({
+            container,
+            renderer: 'svg',
+            loop: true,
+            autoplay: true,
+            path: paths[i],
+            rendererSettings: { preserveAspectRatio: 'xMidYMid meet', progressiveLoad: true }
+          });
+          animation.addEventListener('data_failed', () => {
+            console.error('Could not load Sky bird animation ' + (i + 1) + '.');
+          });
+          return animation;
+        });
+      } else {
+        console.error('The Lottie player did not load; Sky wildlife animations are unavailable.');
+      }
+    } else {
+      sceneActors.classList.remove('earth-scene', 'sky-scene');
       sceneActors.replaceChildren(...stage.actors.map(actor => el('span', '', actor)));
     }
   }
