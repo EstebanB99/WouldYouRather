@@ -27,6 +27,8 @@ deployed to Render.
 
 The frontend and API are served from one Render web service, so no CORS
 configuration or browser-exposed database credentials are needed.
+The server accepts either a `sessions.day` column or the earlier
+`sessions.submitted_at` schema and validates required table columns at startup.
 
 ## API and query shape
 

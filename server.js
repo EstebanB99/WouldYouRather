@@ -32,6 +32,8 @@ const pool = mysql.createPool({
   enableKeepAlive: true
 });
 
+let sessionsHaveDayColumn = true;
+
 const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '32kb' }));
@@ -41,6 +43,9 @@ const asyncRoute = handler => (req, res, next) => {
 };
 
 const utcDay = () => new Date().toISOString().slice(0, 10);
+const utcNextDay = day => new Date(Date.parse(`${day}T00:00:00Z`) + 86400000)
+  .toISOString()
+  .slice(0, 10);
 
 app.get('/healthz', asyncRoute(async (req, res) => {
   await pool.query('SELECT 1');
@@ -54,19 +59,25 @@ app.get('/api/game', asyncRoute(async (req, res) => {
   }
 
   const day = utcDay();
+  const sessionDayFilter = sessionsHaveDayColumn
+    ? { sql: 'day = ?', parameters: [day] }
+    : {
+      sql: 'submitted_at >= ? AND submitted_at < ?',
+      parameters: [`${day} 00:00:00`, `${utcNextDay(day)} 00:00:00`]
+    };
   const [rows] = await pool.execute(
     `SELECT q.id, q.option_a AS optionA, q.option_b AS optionB,
-       (SELECT COUNT(*) = 0 FROM sessions WHERE day = ?) AS isFirst
+       (SELECT COUNT(*) FROM sessions WHERE ${sessionDayFilter.sql}) AS sessionsToday
      FROM questions q
-     WHERE q.is_active = TRUE
+     WHERE q.is_active = 1
      ORDER BY q.id
-     LIMIT ?`,
-    [day, limit]
+     LIMIT ${limit}`,
+    sessionDayFilter.parameters
   );
 
   res.json({
     questions: rows.map(({ id, optionA, optionB }) => ({ id, optionA, optionB })),
-    isFirst: rows.length > 0 && Boolean(rows[0].isFirst)
+    isFirst: rows.length > 0 && Number(rows[0].sessionsToday) === 0
   });
 }));
 
@@ -109,8 +120,10 @@ app.post('/api/sessions', asyncRoute(async (req, res) => {
   try {
     await connection.beginTransaction();
     const [sessionResult] = await connection.execute(
-      'INSERT IGNORE INTO sessions (id, day) VALUES (?, ?)',
-      [sessionId, day]
+      sessionsHaveDayColumn
+        ? 'INSERT IGNORE INTO sessions (id, day) VALUES (?, ?)'
+        : 'INSERT IGNORE INTO sessions (id) VALUES (?)',
+      sessionsHaveDayColumn ? [sessionId, day] : [sessionId]
     );
 
     if (sessionResult.affectedRows === 0) {
@@ -167,6 +180,26 @@ app.use((error, req, res, next) => {
 
 const port = Number(process.env.PORT || 3000);
 async function start() {
+  const [questionColumns] = await pool.query('SHOW COLUMNS FROM questions');
+  const questionColumnNames = new Set(questionColumns.map(column => column.Field));
+  if (!['id', 'option_a', 'option_b', 'is_active'].every(name => questionColumnNames.has(name))) {
+    throw new Error('questions must contain id, option_a, option_b, and is_active columns.');
+  }
+
+  const [statsColumns] = await pool.query('SHOW COLUMNS FROM question_stats');
+  const statsColumnNames = new Set(statsColumns.map(column => column.Field));
+  if (!['day', 'question_id', 'count_a', 'count_b'].every(name => statsColumnNames.has(name))) {
+    throw new Error('question_stats must contain day, question_id, count_a, and count_b columns.');
+  }
+
+  const [sessionColumns] = await pool.query('SHOW COLUMNS FROM sessions');
+  const columnNames = new Set(sessionColumns.map(column => column.Field));
+  if (!columnNames.has('id') ||
+      (!columnNames.has('day') && !columnNames.has('submitted_at'))) {
+    throw new Error('sessions must contain id and either day or submitted_at columns.');
+  }
+  sessionsHaveDayColumn = columnNames.has('day');
+  console.log(`Session dates use the ${sessionsHaveDayColumn ? 'day' : 'submitted_at'} column.`);
   await pool.query('SELECT 1');
   app.listen(port, () => console.log(`Wild World server listening on port ${port}`));
 }

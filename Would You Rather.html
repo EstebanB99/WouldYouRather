@@ -516,6 +516,7 @@ async function start() {
     if (!questions.length) throw new Error('empty');
     isDecider ? renderIntro() : renderQuestion();
   } catch (e) {
+    console.error('Could not load game data:', e);
     main.replaceChildren(el('p', 'msg', 'Couldn’t load questions. Refresh the page to try again.'));
   }
 }
