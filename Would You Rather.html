@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wild World — Would You Rather</title>
+<style>
+:root{
+  --bg:#f3f0e5; --ink:#20352b; --muted:#647166;
+  --a:#315b43; --a-ink:#f7f4e8;
+  --b:#c8754c; --b-ink:#fffaf0;
+  --dot:#c8c8b7; --heat:#d39a43;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#1e2b23;--ink:#f3f0e5;--muted:#b7c0b4;--dot:#455348;--a:#496f52;--a-ink:#fffaf0;--b:#a95e3d;--b-ink:#fffaf0;}
+}
+:root[data-theme="dark"]{--bg:#1e2b23;--ink:#f3f0e5;--muted:#b7c0b4;--dot:#455348;--a:#496f52;--a-ink:#fffaf0;--b:#a95e3d;--b-ink:#fffaf0;}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  background-image:radial-gradient(ellipse at 10% 12%,rgba(95,126,79,.12),transparent 30%),radial-gradient(ellipse at 90% 88%,rgba(200,117,76,.1),transparent 32%);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{height:100%;display:flex;flex-direction:column;max-width:1200px;margin:0 auto;padding:24px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0 20px;border-bottom:1px solid rgba(32,53,43,.15);margin-bottom:20px}
+h1{font-size:1.25rem;font-weight:800;margin:0;letter-spacing:-.01em}
+h1::before{content:"🌿";margin-right:10px}
+.progress{display:flex;gap:8px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--dot);transition:background .2s,transform .2s}
+.dot.done{background:var(--ink)}
+.dot.now{background:var(--ink);transform:scale(1.35)}
+.count{font-size:.9rem;color:var(--muted);margin-left:8px;min-width:3.2em}
+.hud{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.streak{display:flex;align-items:flex-end;gap:4px;height:34px}
+.streak:empty{display:none}
+.streak .lbl{font-size:.9rem;color:var(--muted);margin-right:6px;align-self:center}
+.seg{width:10px;height:var(--h);border-radius:6px 6px 3px 3px;background:var(--dot);transform-origin:bottom;transition:background .3s}
+.seg.on{background:var(--heat)}
+.seg.pop{animation:segpop .5s cubic-bezier(.2,1.6,.4,1)}
+.seg.lost{animation:seglost .8s ease-out forwards}
+.streak.full .seg.on{box-shadow:0 0 10px var(--heat)}
+@keyframes segpop{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+@keyframes seglost{0%{background:var(--heat);transform:translateX(-3px)}20%{transform:translateX(3px)}40%{transform:translateX(-2px)}100%{background:var(--dot);transform:none}}
+
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.lead{font-size:clamp(1.6rem,4.5vw,2.6rem);font-weight:800;letter-spacing:-.02em;margin:0 0 16px}
+.choices{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:16px;position:relative}
+.choice{position:relative;overflow:hidden;border:1px solid rgba(32,53,43,.12);border-radius:28px;padding:clamp(20px,4vw,48px);cursor:pointer;text-align:left;
+  font:inherit;font-size:clamp(1.35rem,3.4vw,2.4rem);font-weight:800;line-height:1.15;letter-spacing:-.015em;
+  display:flex;flex-direction:column;justify-content:flex-end;gap:8px;transition:transform .15s,opacity .25s,filter .25s,box-shadow .2s}
+.choice.a{background:var(--a);background:linear-gradient(145deg,var(--a),#193a28);color:var(--a-ink)}
+.choice.b{background:var(--b);background:linear-gradient(145deg,var(--b),#75442f);color:var(--b-ink)}
+.choice>*{position:relative;z-index:1}
+.choice:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(32,53,43,.16)}
+.choice:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+.choice::before{position:absolute;right:20px;top:8px;font-size:clamp(4rem,11vw,8rem);line-height:1;opacity:.16;pointer-events:none}
+.choice.a::before{content:"🦊"}
+.choice.b::before{content:"🐢"}
+.fill{position:absolute!important;z-index:0!important;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.22);
+  transition:height .9s cubic-bezier(.2,.8,.2,1)}
+.choice.b .fill{background:rgba(0,0,0,.14)}
+.pct{font-size:clamp(2.6rem,9vw,6rem);line-height:.9;letter-spacing:-.04em;display:none}
+.badge{display:none;font-size:.95rem;font-weight:500;align-self:flex-start;padding:4px 12px;border-radius:999px;
+  background:var(--ink);color:var(--bg)}
+.choices.locked .choice{pointer-events:none}
+.choices.locked:not(.revealed) .choice:not(.picked){opacity:.35;filter:saturate(.3)}
+.choices.locked .choice.picked{transform:scale(1.01)}
+.choices.revealed .pct{display:block}
+.choices.revealed .choice.picked .badge{display:inline-block}
+.or{position:absolute;left:50%;top:50%;translate:-50% -50%;width:64px;height:64px;border-radius:50%;
+  background:var(--bg);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:1.1rem;pointer-events:none}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:16px;min-height:76px}
+.caption{margin:0;font-size:clamp(1.05rem,2.6vw,1.5rem);font-weight:800;letter-spacing:-.01em}
+.caption small{display:block;font-size:.85rem;font-weight:500;color:var(--muted);margin-top:2px;letter-spacing:0}
+.next,.again{flex:none;border:0;border-radius:999px;background:var(--ink);color:var(--bg);
+  font:inherit;font-weight:800;font-size:1.05rem;padding:14px 28px;cursor:pointer}
+.next:focus-visible,.again:focus-visible{outline:4px solid var(--a);outline-offset:3px}
+.note{margin:12px 0 0;font-size:.8rem;color:var(--muted)}
+
+.end{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:center;max-width:680px;margin:0 auto;width:100%}
+.end h2{font-size:clamp(2.4rem,8vw,4.5rem);line-height:1;letter-spacing:-.03em;margin:0 0 12px;font-weight:800}
+.end p{color:var(--muted);font-size:1.1rem;margin:0 0 20px}
+.recap{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:10px}
+.recap li{display:flex;gap:12px;align-items:baseline;font-size:1rem}
+.recap i{flex:none;width:14px;height:14px;border-radius:50%;translate:0 2px}
+.recap i.a{background:var(--a)} .recap i.b{background:var(--b)}
+.recap span small{color:var(--muted);margin-left:6px;font-size:.88rem}
+.status{font-size:.95rem;color:var(--muted);margin:0 0 20px;min-height:1.4em}
+.status button{font:inherit;color:var(--ink);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
+.again{align-self:flex-start}
+.msg{margin:auto;color:var(--muted)}
+.intro{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:20px;
+  background:radial-gradient(ellipse at 86% 18%,rgba(212,176,112,.25),transparent 28%),linear-gradient(135deg,#315b43,#243f30);color:#f7f4e8;border:1px solid rgba(32,53,43,.12);border-radius:28px;padding:clamp(24px,6vw,72px)}
+.intro h2{margin:0;font-size:clamp(2.6rem,9.5vw,7rem);line-height:.95;letter-spacing:-.035em;font-weight:800}
+.intro h2 span{display:block}
+.intro p{margin:0;max-width:34ch;font-size:clamp(1rem,2.4vw,1.25rem);line-height:1.4;color:rgba(255,250,240,.78)}
+.begin{border:0;border-radius:999px;background:var(--b);color:var(--b-ink);font:inherit;font-weight:800;font-size:1.05rem;
+  padding:14px 32px;cursor:pointer;margin-top:8px}
+.begin:focus-visible{outline:4px solid #fffaf0;outline-offset:3px}
+.note button{font:inherit;color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;margin-left:12px}
+
+@media (max-width:700px){
+  #app{padding:16px}
+  header{align-items:flex-start}
+  h1{font-size:1rem}
+  .hud{gap:8px}
+  .choices{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+  .choice{border-radius:22px;padding:18px 20px;font-size:1.3rem}
+  .pct{font-size:3rem}
+  .or{width:52px;height:52px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Wild World</h1>
+    <div class="hud">
+      <div class="progress" id="progress" aria-label="Progress"></div>
+      <div class="streak" id="streak" role="img" aria-label="Streak meter"></div>
+    </div>
+  </header>
+  <main id="main"><p class="msg">Loading the wild questions…</p></main>
+  <p class="note" id="demo-note">Local demo: simulated wildlife votes are stored in this browser.
+    <button type="button" onclick="MockServer.reset(false);start()">Reset to first visitor of the day</button>
+    <button type="button" onclick="MockServer.reset(true);start()">Simulate a busy day</button></p>
+</div>
+
+<script>
+/* ==================================================================
+   ARCHITECTURE OVERVIEW
+
+   UI  ->  GameService       (questions and daily status)
+       ->  StatsService      (how everyone answered, and recording yours)
+       ->  Transport         (the ONLY layer that knows where data lives)
+
+   The file:// demo uses MockServer. When served by the Node app, Transport
+   uses the same-origin API. GET /api/game returns questions and daily status
+   together; POST /api/sessions stores the completed round in one transaction.
+
+   Flow rules:
+   1. During play, answers are kept in memory only.
+   2. After each pick, the page reads the CURRENT global counts for that
+      question and reveals the percentage. The player's own pick is not
+      in those counts yet. Each reveal is a single indexed TiDB read.
+   3. After the last question, ONE batch is submitted. The server adds
+      every answer to the counters in a single transaction, so a person
+      who quits halfway never skews the totals. Use one multi-row upsert
+      for all question counters rather than one UPDATE per answer.
+   4. The batch carries a sessionId so a retry can't count twice.
+   5. Counters reset every day with the new question set (key
+      question_stats by (day, question_id)). Until the first full
+      session of the day is submitted, the page shows the "Decider"
+      welcome and no percentages. Decider = no sessions submitted yet
+      today. Two people landing at the same instant could both see it;
+      to prevent that, claim the role with a unique-key insert such as
+      daily_decider(day DATE PRIMARY KEY, session_id).
+   6. Scoring is hidden during play and shown at the end (see Scoring
+      below). The page computes it for display; the server must
+      recompute it from its own counts before saving it for ranking,
+      e.g. session_scores(session_id, day, score, tier), so it can't be
+      faked. The Decider is the majority on every question by
+      definition, so they score the maximum.
+
+   SQL schema (counters, one row per question):
+
+   CREATE TABLE questions (
+     id INT AUTO_INCREMENT PRIMARY KEY,
+     option_a VARCHAR(255) NOT NULL,
+     option_b VARCHAR(255) NOT NULL,
+     is_active BOOLEAN DEFAULT TRUE
+   );
+   CREATE TABLE question_stats (
+     day DATE NOT NULL,
+     question_id INT NOT NULL,
+     count_a BIGINT NOT NULL DEFAULT 0,
+     count_b BIGINT NOT NULL DEFAULT 0,
+     PRIMARY KEY (day, question_id),
+     FOREIGN KEY (question_id) REFERENCES questions(id)
+   );
+   CREATE TABLE sessions (            -- dedupes retries
+     id CHAR(36) PRIMARY KEY,
+     day DATE NOT NULL,
+     KEY idx_sessions_day (day),
+     submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+   );
+   CREATE TABLE answers (             -- optional raw log for analytics
+     session_id CHAR(36), question_id INT, choice CHAR(1),
+     PRIMARY KEY (session_id, question_id)
+   );
+
+   One bootstrap query can return both active questions and today's
+   first-visitor status:
+     SELECT q.id, q.option_a, q.option_b,
+       NOT EXISTS (SELECT 1 FROM sessions WHERE day = CURRENT_DATE) AS is_first
+     FROM questions q WHERE q.is_active = TRUE ORDER BY q.id LIMIT ?;
+
+   Submit once, in one transaction:
+     INSERT IGNORE INTO sessions (id, day) VALUES (?, CURRENT_DATE);
+     -- If no row was inserted, commit and return duplicate success.
+     INSERT INTO question_stats (day, question_id, count_a, count_b) VALUES
+       (CURRENT_DATE, ?, ?, ?), ...
+     ON DUPLICATE KEY UPDATE
+       count_a = question_stats.count_a + VALUES(count_a),
+       count_b = question_stats.count_b + VALUES(count_b);
+
+   Endpoints:
+     GET  /api/game?limit=7             -> { questions:[...], isFirst }
+     GET  /api/stats/:questionId        -> { a, b }
+     POST /api/sessions                 -> body { sessionId, answers:[{questionId, choice}] }
+
+   Query budget per round: one combined bootstrap SELECT, up to one indexed
+   SELECT per answer for non-Deciders, then one transaction at submit (dedupe
+   session + one multi-row counter upsert). This keeps live percentages current
+   without a per-answer write; a shared cache can be added later if traffic
+   makes the indexed reads a bottleneck.
+================================================================== */
+
+const LOCAL_QUESTIONS = [
+  { id: 1, optionA: "Understand every animal",       optionB: "Speak every human language" },
+  { id: 2, optionA: "Explore a rainforest canopy",   optionB: "Dive through a coral reef" },
+  { id: 3, optionA: "Run as fast as a cheetah",      optionB: "Swim as fast as a dolphin" },
+  { id: 4, optionA: "Raise a rescued elephant",      optionB: "Raise a rescued sea turtle" },
+  { id: 5, optionA: "Live in a redwood forest",      optionB: "Live on an Arctic tundra" },
+  { id: 6, optionA: "Restore a wild prairie",        optionB: "Bring a damaged wetland back to life" },
+  { id: 7, optionA: "Watch a wolf pack at sunrise",  optionB: "Watch whales beneath the waves" }
+];
+
+/* ---------- Simulated backend (delete when the real one exists) ---------- */
+const MockServer = (() => {
+  const KEY = 'wyr_mock_v4';
+  // A new day starts with zero answers. "Busy day" seeds pretend totals instead.
+  const busySeed = { 1:[5120,3880], 2:[2210,6790], 3:[4650,4350], 4:[7340,1660], 5:[3980,5020], 6:[3100,5900], 7:[2870,6130] };
+  let counts = {}, sessions = [], busy = false;
+  const fresh = isBusy => {
+    counts = {};
+    LOCAL_QUESTIONS.forEach(q => { counts[q.id] = isBusy ? { a: busySeed[q.id][0], b: busySeed[q.id][1] } : { a: 0, b: 0 }; });
+    sessions = isBusy ? ['seed'] : [];
+    busy = isBusy;
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved) { counts = saved.counts; sessions = saved.sessions; busy = !!saved.busy; }
+  } catch (e) {}
+  if (!counts[1]) fresh(false);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ counts, sessions, busy })); } catch (e) {} };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  return {
+    async gameData(limit) {
+      await wait(150);
+      return { questions: LOCAL_QUESTIONS.slice(0, limit), isFirst: sessions.length === 0 };
+    },
+    async stats(id) {
+      await wait(250);
+      const c = counts[id];
+      // Simulate other people answering right now (small live drift).
+      const ratio = c.a / (c.a + c.b);
+      for (let i = 0; busy && i < Math.floor(Math.random() * 15); i++) Math.random() < ratio ? c.a++ : c.b++;
+      return { a: c.a, b: c.b };
+    },
+    reset(isBusy) { fresh(isBusy); save(); },
+    async submit(sessionId, answers) {
+      await wait(500);
+      if (sessions.includes(sessionId)) return { ok: true, duplicate: true };
+      answers.forEach(x => { counts[x.questionId][x.choice]++; });
+      sessions.push(sessionId);
+      save();
+      return { ok: true };
+    }
+  };
+})();
+
+/* ---------- Transport: only this layer knows where data lives ---------- */
+const Transport = {
+  getGameData: limit => USE_API
+    ? apiRequest(`/api/game?limit=${limit}`)
+    : MockServer.gameData(limit),
+  getStats: id => USE_API
+    ? apiRequest(`/api/stats/${encodeURIComponent(id)}`)
+    : MockServer.stats(id),
+  postSession: (sessionId, answers) => USE_API
+    ? apiRequest('/api/sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionId, answers })
+    })
+    : MockServer.submit(sessionId, answers)
+};
+
+/* ---------- Services the UI uses ---------- */
+const GameService = {
+  // Loads questions and daily status together in one request.
+  getGameData: (limit = 7) => Transport.getGameData(limit),
+};
+
+const StatsService = {
+  // Returns { pctA, pctB, total } for one question's current global counts.
+  async getReveal(questionId) {
+    const { a, b } = await Transport.getStats(questionId);
+    const total = a + b;
+    if (!total) return null; // nobody has answered yet today
+    const pctA = Math.round((a / total) * 100);
+    return { pctA, pctB: 100 - pctA, total };
+  },
+  // Sends the finished session once. Safe to retry.
+  submitSession: (sessionId, answers) =>
+    Transport.postSession(sessionId, answers.map(x => ({ questionId: x.id, choice: x.choice })))
+};
+
+const USE_API = window.location.protocol !== 'file:';
+const demoNote = document.getElementById('demo-note');
+if (USE_API) demoNote.hidden = true;
+const apiRequest = async (url, options) => {
+  const response = await fetch(url, options);
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'The game server returned an error.');
+  return result;
+};
+
+/* ----------------------------- SCORING -----------------------------
+   Per answer, using the whole-number % who chose the same as the player:
+     more than 50%  -> 1000 (majority)
+     exactly 50%    ->  500
+     less than 50%  ->    0 (minority)
+   Streak: majority and 50% answers extend it, a minority answer resets
+   it to 0. Multiplier = 1 + streak/10 (1.1, 1.2 ... capped at 1.7),
+   counting the current answer. Perfect run of 7 = 9,800. */
+const Scoring = {
+  MAX_MULT: 1.7,
+  scoreAnswer(agreePct, prevStreak) {
+    const base = agreePct > 50 ? 1000 : agreePct === 50 ? 500 : 0;
+    const streak = base > 0 ? prevStreak + 1 : 0;
+    const mult = Math.min(Scoring.MAX_MULT, 1 + streak / 10);
+    return { points: Math.round(base * mult), streak };
+  },
+  maxScore(n) {
+    let total = 0;
+    for (let i = 1; i <= n; i++) total += Math.round(1000 * Math.min(Scoring.MAX_MULT, 1 + i / 10));
+    return total;
+  },
+  tier(score, max) {
+    if (score >= max) return 'Guardian of the Wild';
+    if (score === 0) return 'Chaotic Critter';
+    if (score <= 3000) return 'Nature in Progress';
+    if (score <= 5000) return 'Trailblazer';
+    return 'Nature’s Ally';
+  }
+};
+
+/* ------------------------------ GAME ------------------------------ */
+const main = document.getElementById('main');
+const progress = document.getElementById('progress');
+const streakEl = document.getElementById('streak');
+let questions = [], index = 0, answers = [], sessionId = '', isDecider = false;
+
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+};
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : 's' + Date.now() + Math.random().toString(16).slice(2));
+const fmt = n => n.toLocaleString('en-US');
+
+function renderProgress(label) {
+  progress.replaceChildren();
+  questions.forEach((_, i) => progress.appendChild(el('span', 'dot' + (i < index ? ' done' : i === index ? ' now' : ''))));
+  progress.appendChild(el('span', 'count', label || (Math.min(index + 1, questions.length) + ' of ' + questions.length)));
+}
+
+/* Streak meter: a visual only. It shows how many in a row, never the score or multiplier. */
+function renderStreak(n, prev) {
+  streakEl.replaceChildren(el('span', 'lbl', 'Streak'));
+  streakEl.setAttribute('aria-label', 'Streak: ' + n + ' in a row');
+  const total = Math.max(questions.length, 1);
+  const broke = prev > 0 && n === 0;
+  for (let i = 0; i < total; i++) {
+    const seg = el('span', 'seg');
+    seg.style.setProperty('--h', (10 + i * 4) + 'px');
+    seg.style.setProperty('--heat', 'hsl(' + (50 - i * 6) + ' 95% 50%)');
+    if (i < n) { seg.classList.add('on'); if (n > prev && i === n - 1) seg.classList.add('pop'); }
+    else if (broke && i < prev) seg.classList.add('lost');
+    streakEl.appendChild(seg);
+  }
+  streakEl.classList.toggle('full', n >= total);
+}
+
+function makeChoice(cls, text) {
+  const b = el('button', 'choice ' + cls);
+  b.type = 'button';
+  b.append(el('div', 'fill'), el('span', 'badge', 'Your pick'), el('span', 'pct', ''), el('span', '', text));
+  return b;
+}
+
+function renderQuestion() {
+  const q = questions[index];
+  renderProgress();
+  const cur = answers.length ? answers[answers.length - 1].streak : 0;
+  renderStreak(cur, cur);
+  main.replaceChildren(el('h2', 'lead', 'Would you rather…'));
+  const wrap = el('div', 'choices');
+  const a = makeChoice('a', q.optionA), b = makeChoice('b', q.optionB);
+  a.onclick = () => choose('a', wrap, a, b);
+  b.onclick = () => choose('b', wrap, a, b);
+  wrap.append(a, b, el('div', 'or', 'or'));
+  const bar = el('div', 'bar');
+  bar.id = 'bar';
+  main.append(wrap, bar);
+  a.focus({ preventScroll: true });
+}
+
+async function choose(choice, wrap, a, b) {
+  const q = questions[index];
+  wrap.classList.add('locked');
+  (choice === 'a' ? a : b).classList.add('picked');
+  const bar = document.getElementById('bar');
+  bar.replaceChildren(el('p', 'caption', isDecider ? 'Locking in your answer…' : 'Checking how everyone else answered…'));
+
+  let r = null;
+  if (!isDecider) {
+    try { r = await StatsService.getReveal(q.id); }
+    catch (e) { r = null; }
+  }
+
+  const mine = r ? (choice === 'a' ? r.pctA : r.pctB) : null;
+  // Hidden scoring: the Decider is the majority by definition; a failed lookup counts as neutral (50%).
+  const prevStreak = answers.length ? answers[answers.length - 1].streak : 0;
+  const s = Scoring.scoreAnswer(isDecider ? 100 : (mine ?? 50), prevStreak);
+  answers.push({ id: q.id, choice, agree: mine, total: r ? r.total : null, points: s.points, streak: s.streak });
+  renderStreak(s.streak, prevStreak);
+
+  if (r) {
+    [[a, r.pctA], [b, r.pctB]].forEach(([btn, p]) => {
+      btn.querySelector('.pct').textContent = p + '%';
+      btn.querySelector('.fill').style.height = p + '%';
+    });
+    wrap.classList.add('revealed');
+  }
+  const cap = el('p', 'caption', r ? mine + '% chose the same answer as you'
+    : isDecider ? 'Locked in. Everyone after you will be judged on this.' : 'Couldn’t load the results for this one.');
+  if (r) cap.appendChild(el('small', '', fmt(r.total) + ' people have answered this question'));
+  const last = index === questions.length - 1;
+  const next = el('button', 'next', last ? 'Judge Me' : 'Next question');
+  next.type = 'button';
+  next.onclick = () => { index++; last ? renderEnd() : renderQuestion(); };
+  bar.replaceChildren(cap, next);
+  next.focus({ preventScroll: true });
+}
+
+function renderEnd() {
+  index = questions.length;
+  renderProgress('Done');
+  streakEl.replaceChildren();
+  const end = el('section', 'end');
+  const total = answers.reduce((sum, x) => sum + x.points, 0);
+  const max = Scoring.maxScore(questions.length);
+  end.appendChild(el('h2', '', Scoring.tier(total, max)));
+  end.appendChild(el('p', '', 'Score: ' + fmt(total) + ' of ' + fmt(max) + '.'
+    + (isDecider ? ' The standard is set. Every visitor after you will be judged on these answers.' : '')));
+  const list = el('ul', 'recap');
+  answers.forEach((ans, i) => {
+    const q = questions[i];
+    const li = el('li');
+    const label = el('span', '', ans.choice === 'a' ? q.optionA : q.optionB);
+    if (ans.agree !== null) label.appendChild(el('small', '', ans.agree + '% agree'));
+    label.appendChild(el('small', '', '+' + fmt(ans.points)));
+    li.append(el('i', ans.choice), label);
+    list.appendChild(li);
+  });
+  const status = el('p', 'status', 'Adding your answers to the totals…');
+  const again = el('button', 'again', 'Play again');
+  again.type = 'button';
+  again.onclick = start;
+  end.append(list, status, again);
+  main.replaceChildren(end);
+  submit(status);
+}
+
+async function submit(status) {
+  try {
+    await StatsService.submitSession(sessionId, answers);
+    status.textContent = isDecider
+      ? 'Your answers are counted. They are now today’s standard.'
+      : 'Your answers are counted. The next player will see them in the results.';
+  } catch (e) {
+    status.textContent = 'Couldn’t save your answers. ';
+    const retry = el('button', '', 'Try again');
+    retry.onclick = () => { status.textContent = 'Adding your answers to the totals…'; submit(status); };
+    status.appendChild(retry);
+  }
+}
+
+function renderIntro() {
+  progress.replaceChildren();
+  streakEl.replaceChildren();
+  const box = el('section', 'intro');
+  const h = el('h2', '', 'First voice of the wild.');
+  const go = el('button', 'begin', 'Begin');
+  go.type = 'button';
+  go.onclick = renderQuestion;
+  box.append(h, el('p', '', 'You are the first visitor today. Your choices will set the day’s wildlife consensus.'), go);
+  main.replaceChildren(box);
+  go.focus({ preventScroll: true });
+}
+
+async function start() {
+  index = 0; answers = []; sessionId = newId();
+  main.replaceChildren(el('p', 'msg', 'Loading the wild questions…'));
+  try {
+    const game = await GameService.getGameData(7);
+    questions = game.questions; isDecider = game.isFirst;
+    if (!questions.length) throw new Error('empty');
+    isDecider ? renderIntro() : renderQuestion();
+  } catch (e) {
+    main.replaceChildren(el('p', 'msg', 'Couldn’t load questions. Refresh the page to try again.'));
+  }
+}
+start();
+</script>
+</body>
+</html>
