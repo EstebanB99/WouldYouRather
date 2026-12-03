@@ -4,66 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Would You Rather</title>
+<link rel="preconnect" href="https://lottie.host" crossorigin>
 <style>
 :root{
-  --bg:#f3f0e5; --ink:#20352b; --muted:#647166;
-  --a:#315b43; --a-ink:#f7f4e8;
-  --b:#c8754c; --b-ink:#fffaf0;
-  --dot:#c8c8b7; --heat:#d39a43;
+  --bg:#f3f0e5; --ink:#20352b;
+  --surface-ink:#20352b; --surface-muted:#4e5e52;
+  --a:#315b43; --a-ink:#fffaf0;
+  --b:#8f482b; --b-ink:#fffaf0;
+  --dot:#70796d; --heat:#8a5708;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--bg:#1e2b23;--ink:#f3f0e5;--muted:#b7c0b4;--dot:#455348;--a:#496f52;--a-ink:#fffaf0;--b:#a95e3d;--b-ink:#fffaf0;}
+  :root:not([data-theme="light"]){--bg:#1e2b23;--ink:#f3f0e5;--a:#496f52;--b:#8f482b;}
 }
-:root[data-theme="dark"]{--bg:#1e2b23;--ink:#f3f0e5;--muted:#b7c0b4;--dot:#455348;--a:#496f52;--a-ink:#fffaf0;--b:#a95e3d;--b-ink:#fffaf0;}
+:root[data-theme="dark"]{--bg:#1e2b23;--ink:#f3f0e5;--a:#496f52;--b:#8f482b;}
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;height:100%;background:var(--bg);color:var(--ink);
   background-image:radial-gradient(ellipse at 10% 12%,rgba(95,126,79,.12),transparent 30%),radial-gradient(ellipse at 90% 88%,rgba(200,117,76,.1),transparent 32%);
   font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 #journey-scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
-  background:var(--scene-sky,linear-gradient(180deg,#8fb8c8,#d1e4d7 62%,#cbd2a0));transition:background 1.2s ease}
+  background:linear-gradient(180deg,#8fb8c8,#d1e4d7 62%,#cbd2a0)}
 #journey-scene::before{content:"";position:absolute;inset:0;
-  background:radial-gradient(ellipse at 78% 18%,var(--scene-glow,rgba(255,244,194,.65)),transparent 26%),
-    linear-gradient(180deg,rgba(255,255,255,.08),rgba(22,35,30,.12))}
-.scene-horizon{position:absolute;left:-12%;bottom:-25%;width:124%;height:48%;
-  border-radius:50% 50% 0 0/14% 14% 0 0;background:var(--scene-terrain,linear-gradient(180deg,#8da474,#496b48));
-  box-shadow:0 -16px 70px rgba(17,35,31,.18);transition:background 1.2s ease}
-.scene-orb{position:absolute;top:9%;right:13%;width:clamp(54px,9vw,100px);height:clamp(54px,9vw,100px);
-  border-radius:50%;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.94),var(--scene-orb,#f7b84a) 52%,rgba(20,30,30,.3));
-  box-shadow:0 0 34px var(--scene-glow,rgba(255,244,194,.65));filter:drop-shadow(0 8px 20px rgba(20,30,30,.18));
-  animation:orb-drift 9s ease-in-out infinite}
-.scene-actors{position:absolute;left:4%;right:4%;bottom:12%;display:none;pointer-events:none}
-.scene-actors.earth-scene{display:block;left:0;right:0;bottom:10%;height:min(38vh,320px)}
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(22,35,30,.12))}
+.scene-background-layer{position:absolute;inset:0;opacity:0;transition:opacity .65s ease}
+.scene-background-layer.is-active{opacity:1}
+.scene-horizon{position:absolute;left:-12%;bottom:-25%;width:124%;height:48%;overflow:hidden;
+  border-radius:50% 50% 0 0/14% 14% 0 0;box-shadow:0 -16px 70px rgba(17,35,31,.18)}
+.scene-terrain-layer{position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .65s ease}
+.scene-terrain-layer.is-active{opacity:1}
+.scene-actors{position:absolute;display:none;pointer-events:none}
+.scene-actors.earth-scene{display:block;left:0;right:0;top:auto;bottom:10%;height:min(38vh,320px)}
 .earth-animal-animation{position:absolute;left:50%;bottom:-18%;width:min(88vw,1050px);aspect-ratio:3000/1080;
   transform:translate3d(-50%,0,0);pointer-events:none}
-.earth-animal-animation svg{display:block;width:100%;height:100%;overflow:visible}
-.scene-actors.sky-scene{display:block;inset:0;opacity:1;filter:none}
-.sky-bird-animation{position:absolute;pointer-events:none;filter:drop-shadow(0 8px 12px rgba(15,28,40,.18))}
+.earth-animal-animation svg{display:block;width:100%;height:100%;overflow:hidden}
+.scene-actors.sky-scene{display:block;inset:0}
+.sky-bird-animation{position:absolute;pointer-events:none}
 .sky-bird-animation svg{display:block;width:100%;height:100%;overflow:visible}
 .sky-bird-one{left:8%;top:10%;width:clamp(150px,36vw,460px);aspect-ratio:16/9;animation:sky-bird-drift 8s ease-in-out infinite}
 .sky-bird-two{right:10%;top:26%;width:clamp(92px,17vw,210px);aspect-ratio:636/595;animation:sky-bird-drift 6s ease-in-out -2s infinite}
-#journey-scene[data-stage="earth"] .scene-orb{background:radial-gradient(circle,#fff5c7 0 42%,var(--scene-orb) 43% 68%,transparent 70%)}
-.scene.arrive{animation:scene-arrive .9s ease-out}
 @keyframes sky-bird-drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-@keyframes orb-drift{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
-@keyframes scene-arrive{from{opacity:.65;transform:scale(1.02);filter:blur(3px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
 #app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;max-width:1200px;margin:0 auto;padding:24px}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;
-  background:rgba(243,240,229,.88);border:1px solid rgba(32,53,43,.12);border-radius:18px;margin-bottom:20px}
-h1{font-size:1.25rem;font-weight:800;margin:0;letter-spacing:-.01em;color:#20352b}
+  background:rgba(243,240,229,.97);border:1px solid rgba(32,53,43,.12);border-radius:18px;margin-bottom:20px}
+h1{font-size:1.25rem;font-weight:800;margin:0;letter-spacing:-.01em;color:var(--surface-ink)}
 .brand{min-width:0}
-.journey-status{margin:4px 0 0;font-size:.82rem;font-weight:700;letter-spacing:.03em;color:#647166}
+.journey-status{margin:4px 0 0;font-size:.82rem;font-weight:700;letter-spacing:.03em;color:var(--surface-muted)}
 .progress{display:flex;gap:8px;align-items:center}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--dot);transition:background .2s,transform .2s}
 .dot.done{background:#315b43}
-.dot.now{background:#c8754c;transform:scale(1.35)}
-.count{font-size:.9rem;color:#647166;margin-left:8px;min-width:3.2em}
+.dot.now{background:var(--b);transform:scale(1.35)}
+.count{font-size:.9rem;color:var(--surface-muted);margin-left:8px;min-width:3.2em}
 .hud{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 .streak{display:flex;align-items:flex-end;gap:4px;height:34px}
 .streak:empty{display:none}
-.streak .lbl{font-size:.9rem;color:#647166;margin-right:6px;align-self:center}
+.streak .lbl{font-size:.9rem;color:var(--surface-muted);margin-right:6px;align-self:center}
 .seg{width:10px;height:var(--h);border-radius:6px 6px 3px 3px;background:var(--dot);transform-origin:bottom;transition:background .3s}
 .seg.on{background:var(--heat)}
 .seg.pop{animation:segpop .5s cubic-bezier(.2,1.6,.4,1)}
@@ -74,13 +70,13 @@ h1{font-size:1.25rem;font-weight:800;margin:0;letter-spacing:-.01em;color:#20352
 
 main{flex:1;min-height:0;display:flex;flex-direction:column}
 .lead{align-self:flex-start;font-size:clamp(1.6rem,4.5vw,2.6rem);font-weight:800;letter-spacing:-.02em;
-  margin:0 0 16px;padding:10px 18px;border-radius:999px;background:rgba(243,240,229,.88);color:#20352b}
+  margin:0 0 16px;padding:10px 18px;border-radius:999px;background:rgba(243,240,229,.97);color:var(--surface-ink)}
 .choices{flex:1;min-height:0;max-height:min(58vh,480px);display:grid;grid-template-columns:1fr 1fr;gap:16px;position:relative}
 .choice{position:relative;overflow:hidden;border:1px solid rgba(32,53,43,.12);border-radius:24px;padding:clamp(18px,3vw,34px);cursor:pointer;text-align:left;
   font:inherit;font-size:clamp(1.15rem,2.4vw,1.8rem);font-weight:800;line-height:1.28;letter-spacing:-.01em;
   display:flex;flex-direction:column;justify-content:center;gap:8px;transition:transform .15s,opacity .25s,filter .25s,box-shadow .2s}
-.choice.a{background:linear-gradient(145deg,rgba(49,91,67,.82),rgba(25,58,40,.84));color:var(--a-ink)}
-.choice.b{background:linear-gradient(145deg,rgba(165,82,46,.86),rgba(104,55,39,.88));color:var(--b-ink)}
+.choice.a{background:linear-gradient(145deg,#315b43,#193a28);color:var(--a-ink)}
+.choice.b{background:linear-gradient(145deg,#a5522e,#683727);color:var(--b-ink)}
 .choice>*{position:relative;z-index:1}
 .choice:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(32,53,43,.16)}
 .choice:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
@@ -92,7 +88,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .badge{display:none;font-size:.95rem;font-weight:500;align-self:flex-start;padding:4px 12px;border-radius:999px;
   background:var(--ink);color:var(--bg)}
 .choices.locked .choice{pointer-events:none}
-.choices.locked:not(.revealed) .choice:not(.picked){opacity:.35;filter:saturate(.3)}
+.choices.locked:not(.revealed) .choice:not(.picked){filter:saturate(.45)}
 .choices.locked .choice.picked{transform:scale(1.01)}
 .choices.revealed .pct{display:block}
 .choices.revealed .choice.picked .badge{display:inline-block}
@@ -100,30 +96,31 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
   background:var(--bg);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:1.1rem;pointer-events:none}
 
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;min-height:76px;
-  border-radius:16px;background:rgba(243,240,229,.84)}
-.caption{margin:0;font-size:clamp(1.05rem,2.6vw,1.5rem);font-weight:800;letter-spacing:-.01em;color:#20352b}
-.caption small{display:block;font-size:.85rem;font-weight:500;color:#647166;margin-top:2px;letter-spacing:0}
+  border-radius:16px;background:rgba(243,240,229,.97)}
+.caption{margin:0;font-size:clamp(1.05rem,2.6vw,1.5rem);font-weight:800;letter-spacing:-.01em;color:var(--surface-ink)}
+.caption small{display:block;font-size:.85rem;font-weight:500;color:var(--surface-muted);margin-top:2px;letter-spacing:0}
 .next,.again{flex:none;border:0;border-radius:999px;background:var(--ink);color:var(--bg);
   font:inherit;font-weight:800;font-size:1.05rem;padding:14px 28px;cursor:pointer}
 .next:focus-visible,.again:focus-visible{outline:4px solid var(--a);outline-offset:3px}
-.note{margin:12px 0 0;padding:8px 12px;border-radius:12px;background:rgba(243,240,229,.82);font-size:.8rem;color:#4e5e52}
+.note{margin:12px 0 0;padding:8px 12px;border-radius:12px;background:rgba(243,240,229,.97);font-size:.8rem;color:var(--surface-ink)}
 
-.end{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:center;max-width:680px;margin:0 auto;width:100%}
-.end h2{font-size:clamp(2.4rem,8vw,4.5rem);line-height:1;letter-spacing:-.03em;margin:0 0 12px;font-weight:800}
-.end p{color:var(--muted);font-size:1.1rem;margin:0 0 20px}
-.recap{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:10px}
+.end{flex:1;overflow:auto;display:flex;flex-direction:column;justify-content:center;max-width:680px;margin:0 auto;width:100%;
+  padding:clamp(20px,4vw,36px);border-radius:24px;background:rgba(243,240,229,.97);color:var(--surface-ink)}
+.end h2{font-size:clamp(2.4rem,8vw,4.5rem);line-height:1;letter-spacing:-.03em;margin:0 0 12px;font-weight:800;color:var(--surface-ink)}
+.end p{color:var(--surface-muted);font-size:1.1rem;margin:0 0 20px}
+.recap{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:10px;color:var(--surface-ink)}
 .recap li{display:flex;gap:12px;align-items:baseline;font-size:1rem}
 .recap i{flex:none;width:14px;height:14px;border-radius:50%;translate:0 2px}
 .recap i.a{background:var(--a)} .recap i.b{background:var(--b)}
-.recap span small{color:var(--muted);margin-left:6px;font-size:.88rem}
-.status{font-size:.95rem;color:var(--muted);margin:0 0 20px;min-height:1.4em}
-.status button{font:inherit;color:var(--ink);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
+.recap span small{color:var(--surface-muted);margin-left:6px;font-size:.88rem}
+.status{font-size:.95rem;color:var(--surface-muted);margin:0 0 20px;min-height:1.4em}
+.status button{font:inherit;color:var(--surface-ink);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
 .again{align-self:flex-start}
-.msg{margin:auto;color:var(--muted)}
+.msg{margin:auto;padding:12px 18px;border-radius:12px;background:rgba(243,240,229,.97);color:var(--surface-muted)}
 .intro{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px;text-align:center;
-  background:radial-gradient(ellipse at 86% 18%,rgba(212,176,112,.25),transparent 28%),linear-gradient(135deg,rgba(49,91,67,.7),rgba(36,63,48,.66));color:#f7f4e8;border:1px solid rgba(32,53,43,.12);border-radius:28px;padding:clamp(24px,6vw,72px)}
+  background:linear-gradient(135deg,#234b35,#183a28);color:#fffaf0;border:1px solid rgba(32,53,43,.12);border-radius:28px;padding:clamp(24px,6vw,72px)}
 .intro h2{margin:0;max-width:18ch;font-size:clamp(2.4rem,7vw,5.8rem);line-height:.98;letter-spacing:-.035em;font-weight:800}
-.intro p{margin:0;max-width:38ch;font-size:clamp(1rem,2.4vw,1.25rem);line-height:1.4;color:rgba(255,250,240,.82)}
+.intro p{margin:0;max-width:38ch;font-size:clamp(1rem,2.4vw,1.25rem);line-height:1.4;color:#fffaf0}
 .begin{border:0;border-radius:999px;background:var(--b);color:var(--b-ink);font:inherit;font-weight:800;font-size:1.05rem;
   padding:14px 32px;cursor:pointer;margin-top:8px}
 .begin:focus-visible{outline:4px solid #fffaf0;outline-offset:3px}
@@ -138,7 +135,6 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
   .choice{border-radius:20px;padding:18px 20px;font-size:1.15rem}
   .pct{font-size:3rem}
   .or{width:52px;height:52px}
-  .scene-actors{bottom:15%}
   .sky-bird-one{left:1%;top:10%;width:clamp(140px,54vw,300px)}
   .sky-bird-two{right:4%;top:26%;width:clamp(86px,26vw,148px)}
 }
@@ -147,8 +143,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 </head>
 <body>
 <div class="scene" id="journey-scene" aria-hidden="true">
-  <div class="scene-horizon"></div>
-  <div class="scene-orb" id="scene-orb"></div>
+  <div id="scene-backgrounds"></div>
+  <div class="scene-horizon" id="scene-horizon"></div>
   <div class="scene-actors" id="scene-actors"></div>
 </div>
 <div id="app">
@@ -168,7 +164,6 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
     <button type="button" onclick="MockServer.reset(true);start()">Simulate a busy day</button></p>
 </div>
 
-<script src="node_modules/lottie-web/build/player/lottie.min.js"></script>
 <script>
 /* ==================================================================
    ARCHITECTURE OVERVIEW
@@ -398,9 +393,12 @@ const streakEl = document.getElementById('streak');
 const journeyScene = document.getElementById('journey-scene');
 const journeyStatus = document.getElementById('journey-status');
 const sceneActors = document.getElementById('scene-actors');
+const sceneBackgrounds = document.getElementById('scene-backgrounds');
+const sceneHorizon = document.getElementById('scene-horizon');
 let questions = [], index = 0, answers = [], sessionId = '', isDecider = false, journeyStep = 0;
 let earthAnimalAnimation = null;
 let skyBirdAnimations = [];
+let lottiePlayerPromise = null;
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -412,41 +410,152 @@ const newId = () => (crypto.randomUUID ? crypto.randomUUID() : 's' + Date.now() 
 const fmt = n => n.toLocaleString('en-US');
 
 const earthScene = {
-  id: 'earth', name: 'Earth', orbColor: '#f7b84a',
+  id: 'earth', name: 'Earth',
   sky: 'linear-gradient(180deg,#8fb8c8,#d1e4d7 62%,#cbd2a0)',
-  terrain: 'linear-gradient(180deg,#9aaa72,#496b48)',
-  glow: 'rgba(255,244,194,.65)'
+  terrain: 'linear-gradient(180deg,#9aaa72,#496b48)'
 };
 const ASCENT_SCENES = [
   earthScene,
-  { id: 'sky', name: 'Sky', orbColor: '#d8f2ff', sky: 'linear-gradient(180deg,#68b5e3,#b7e3ef 70%,#e9f4ed)', terrain: 'linear-gradient(180deg,rgba(244,251,255,.82),rgba(174,217,232,.55))', glow: 'rgba(255,255,255,.78)' },
-  { id: 'moon', name: 'Moon', orbColor: '#d7dce4', sky: 'linear-gradient(180deg,#101827,#28344a 72%,#485063)', terrain: 'linear-gradient(180deg,#89909a,#454b57)', glow: 'rgba(230,239,255,.68)' },
-  { id: 'mercury', name: 'Mercury', orbColor: '#e0a57b', sky: 'linear-gradient(180deg,#25232a,#51464a 70%,#986649)', terrain: 'linear-gradient(180deg,#a68166,#59463f)', glow: 'rgba(255,184,121,.58)' },
-  { id: 'sun', name: 'Sun', orbColor: '#ffe17a', sky: 'linear-gradient(180deg,#fbd36b,#f28a42 58%,#b83e35)', terrain: 'linear-gradient(180deg,#ffbe52,#bc5438)', glow: 'rgba(255,244,164,.9)' },
-  { id: 'galaxy', name: 'Galaxy', orbColor: '#b49bff', sky: 'linear-gradient(180deg,#11152d,#40316d 66%,#80518e)', terrain: 'linear-gradient(180deg,rgba(169,127,204,.76),rgba(45,34,81,.9))', glow: 'rgba(177,145,255,.72)' },
-  { id: 'heaven-gates', name: 'Gates of Heaven', orbColor: '#fff1c8', sky: 'linear-gradient(180deg,#aed7ed,#f4e9cb 70%,#d7c99f)', terrain: 'linear-gradient(180deg,#fff1ce,#cdbf9a)', glow: 'rgba(255,255,229,.95)' },
-  { id: 'heaven', name: 'Heaven', orbColor: '#fff8df', sky: 'linear-gradient(180deg,#bce7f4,#fff7df 72%,#f7e9bc)', terrain: 'linear-gradient(180deg,rgba(255,255,255,.9),rgba(213,229,226,.7))', glow: 'rgba(255,255,245,.98)' }
+  {
+    id: 'sky', name: 'Sky',
+    sky: 'linear-gradient(180deg,#68b5e3,#b7e3ef 70%,#e9f4ed)',
+    terrain: 'linear-gradient(180deg,rgba(244,251,255,.82),rgba(174,217,232,.55))'
+  },
+  {
+    id: 'moon', name: 'Moon',
+    sky: 'linear-gradient(180deg,#101827,#28344a 72%,#485063)',
+    terrain: 'linear-gradient(180deg,#89909a,#454b57)'
+  },
+  {
+    id: 'mercury', name: 'Mercury',
+    sky: 'linear-gradient(180deg,#25232a,#51464a 70%,#986649)',
+    terrain: 'linear-gradient(180deg,#a68166,#59463f)'
+  },
+  {
+    id: 'sun', name: 'Sun',
+    sky: 'linear-gradient(180deg,#fbd36b,#f28a42 58%,#b83e35)',
+    terrain: 'linear-gradient(180deg,#ffbe52,#bc5438)'
+  },
+  {
+    id: 'galaxy', name: 'Galaxy',
+    sky: 'linear-gradient(180deg,#11152d,#40316d 66%,#80518e)',
+    terrain: 'linear-gradient(180deg,rgba(169,127,204,.76),rgba(45,34,81,.9))'
+  },
+  {
+    id: 'heaven-gates', name: 'Gates of Heaven',
+    sky: 'linear-gradient(180deg,#aed7ed,#f4e9cb 70%,#d7c99f)',
+    terrain: 'linear-gradient(180deg,#fff1ce,#cdbf9a)'
+  },
+  {
+    id: 'heaven', name: 'Heaven',
+    sky: 'linear-gradient(180deg,#bce7f4,#fff7df 72%,#f7e9bc)',
+    terrain: 'linear-gradient(180deg,rgba(255,255,255,.9),rgba(213,229,226,.7))'
+  }
 ];
 const DESCENT_SCENES = [
   earthScene,
-  { id: 'dirt', name: 'Dirt', orbColor: '#c49a6c', sky: 'linear-gradient(180deg,#8a9b70,#655847 58%,#40362e)', terrain: 'linear-gradient(180deg,#80644a,#382d25)', glow: 'rgba(201,169,116,.38)' },
-  { id: 'underground', name: 'Underground', orbColor: '#d0a873', sky: 'linear-gradient(180deg,#574f46,#342e2b 68%,#211f20)', terrain: 'linear-gradient(180deg,#55483d,#292524)', glow: 'rgba(213,175,114,.3)' },
-  { id: 'underwater-cave', name: 'Deep Underwater Cave', orbColor: '#59c7d1', sky: 'linear-gradient(180deg,#16465a,#0d3042 66%,#09202d)', terrain: 'linear-gradient(180deg,#174253,#081c27)', glow: 'rgba(84,205,217,.46)' },
-  { id: 'magma', name: 'Magma', orbColor: '#ff7144', sky: 'linear-gradient(180deg,#392629,#692c27 62%,#b34228)', terrain: 'linear-gradient(180deg,#a23c27,#3b211f)', glow: 'rgba(255,115,41,.65)' },
-  { id: 'earth-core', name: 'Earth’s Core', orbColor: '#ff9a42', sky: 'linear-gradient(180deg,#271e26,#54251f 58%,#9c3d20)', terrain: 'linear-gradient(180deg,#d14f20,#491e20)', glow: 'rgba(255,104,30,.76)' },
-  { id: 'hell-gates', name: 'Gates of Hell', orbColor: '#ed563e', sky: 'linear-gradient(180deg,#261b27,#4d2029 65%,#812b28)', terrain: 'linear-gradient(180deg,#8b3029,#261d23)', glow: 'rgba(255,72,37,.58)' },
-  { id: 'hell', name: 'Hell', orbColor: '#b83129', sky: 'linear-gradient(180deg,#211820,#3c1820 62%,#641b1b)', terrain: 'linear-gradient(180deg,#70251d,#211719)', glow: 'rgba(255,58,27,.56)' }
+  {
+    id: 'dirt', name: 'Dirt',
+    sky: 'linear-gradient(180deg,#8a9b70,#655847 58%,#40362e)',
+    terrain: 'linear-gradient(180deg,#80644a,#382d25)'
+  },
+  {
+    id: 'underground', name: 'Underground',
+    sky: 'linear-gradient(180deg,#574f46,#342e2b 68%,#211f20)',
+    terrain: 'linear-gradient(180deg,#55483d,#292524)'
+  },
+  {
+    id: 'underwater-cave', name: 'Deep Underwater Cave',
+    sky: 'linear-gradient(180deg,#16465a,#0d3042 66%,#09202d)',
+    terrain: 'linear-gradient(180deg,#174253,#081c27)'
+  },
+  {
+    id: 'magma', name: 'Magma',
+    sky: 'linear-gradient(180deg,#392629,#692c27 62%,#b34228)',
+    terrain: 'linear-gradient(180deg,#a23c27,#3b211f)'
+  },
+  {
+    id: 'earth-core', name: 'Earth’s Core',
+    sky: 'linear-gradient(180deg,#271e26,#54251f 58%,#9c3d20)',
+    terrain: 'linear-gradient(180deg,#d14f20,#491e20)'
+  },
+  {
+    id: 'hell-gates', name: 'Gates of Hell',
+    sky: 'linear-gradient(180deg,#261b27,#4d2029 65%,#812b28)',
+    terrain: 'linear-gradient(180deg,#8b3029,#261d23)'
+  },
+  {
+    id: 'hell', name: 'Hell',
+    sky: 'linear-gradient(180deg,#211820,#3c1820 62%,#641b1b)',
+    terrain: 'linear-gradient(180deg,#70251d,#211719)'
+  }
 ];
+
+function crossfadeLayer(container, className, background) {
+  container.querySelectorAll('.' + className).forEach(layer => {
+    if (layer.classList.contains('is-active')) {
+      layer.classList.remove('is-active');
+      layer.addEventListener('transitionend', () => layer.remove(), { once: true });
+      setTimeout(() => layer.remove(), 700);
+    } else {
+      layer.remove();
+    }
+  });
+
+  const layer = el('div', className);
+  layer.style.background = background;
+  container.appendChild(layer);
+  requestAnimationFrame(() => layer.classList.add('is-active'));
+}
+
+function loadLottiePlayer() {
+  if (window.lottie) return Promise.resolve(window.lottie);
+  if (!lottiePlayerPromise) {
+    lottiePlayerPromise = new Promise((resolve, reject) => {
+      const script = el('script');
+      script.src = 'node_modules/lottie-web/build/player/lottie.min.js';
+      script.async = true;
+      script.onload = () => window.lottie
+        ? resolve(window.lottie)
+        : reject(new Error('The Lottie player loaded without its API.'));
+      script.onerror = () => reject(new Error('The Lottie player could not be loaded.'));
+      document.head.appendChild(script);
+    });
+  }
+  return lottiePlayerPromise;
+}
+
+function startLottie(container, path, stageId, label, preserveAspectRatio) {
+  return loadLottiePlayer().then(lottie => {
+    if (!container.isConnected || journeyScene.dataset.stage !== stageId) return null;
+    const animation = lottie.loadAnimation({
+      container,
+      renderer: 'svg',
+      loop: true,
+      autoplay: true,
+      path,
+      rendererSettings: { preserveAspectRatio, progressiveLoad: false }
+    });
+    animation.addEventListener('data_failed', () => {
+      console.error('Could not load the ' + label + ' animation.');
+    });
+    if (label === 'Earth wildlife') animation.setSubframe(true);
+    return animation;
+  }).catch(error => {
+    if (container.isConnected && journeyScene.dataset.stage === stageId) {
+      console.error('Could not start the ' + label + ' animation:', error);
+    }
+    return null;
+  });
+}
 
 function renderJourney(movement) {
   const stage = journeyStep >= 0 ? ASCENT_SCENES[journeyStep] : DESCENT_SCENES[-journeyStep];
   const stageChanged = journeyScene.dataset.stage !== stage.id;
   journeyScene.dataset.stage = stage.id;
-  journeyScene.style.setProperty('--scene-sky', stage.sky);
-  journeyScene.style.setProperty('--scene-terrain', stage.terrain);
-  journeyScene.style.setProperty('--scene-glow', stage.glow);
-  journeyScene.style.setProperty('--scene-orb', stage.orbColor);
   if (stageChanged) {
+    crossfadeLayer(sceneBackgrounds, 'scene-background-layer', stage.sky);
+    crossfadeLayer(sceneHorizon, 'scene-terrain-layer', stage.terrain);
     if (earthAnimalAnimation) {
       earthAnimalAnimation.destroy();
       earthAnimalAnimation = null;
@@ -458,22 +567,16 @@ function renderJourney(movement) {
       sceneActors.classList.add('earth-scene');
       const animationContainer = el('div', 'earth-animal-animation');
       sceneActors.replaceChildren(animationContainer);
-      if (window.lottie) {
-        earthAnimalAnimation = window.lottie.loadAnimation({
-          container: animationContainer,
-          renderer: 'svg',
-          loop: true,
-          autoplay: true,
-          path: 'https://lottie.host/a4d40e64-dcdf-40e6-9bd9-998c8a3c8a8d/1aMNkni2za.json',
-          rendererSettings: { preserveAspectRatio: 'xMidYMax meet', progressiveLoad: false }
-        });
-        earthAnimalAnimation.setSubframe(true);
-        earthAnimalAnimation.addEventListener('data_failed', () => {
-          console.error('Could not load the Earth wildlife animation.');
-        });
-      } else {
-        console.error('The Lottie player did not load; Earth wildlife animation is unavailable.');
-      }
+      startLottie(
+        animationContainer,
+        'https://lottie.host/a4d40e64-dcdf-40e6-9bd9-998c8a3c8a8d/1aMNkni2za.json',
+        stage.id,
+        'Earth wildlife',
+        'xMidYMax meet'
+      ).then(animation => {
+        if (animation && journeyScene.dataset.stage === stage.id) earthAnimalAnimation = animation;
+        else if (animation) animation.destroy();
+      });
     } else if (stage.id === 'sky') {
       sceneActors.classList.remove('earth-scene');
       sceneActors.classList.add('sky-scene');
@@ -486,24 +589,15 @@ function renderJourney(movement) {
         'https://lottie.host/a7df3533-e6ae-45e3-8d02-b60837a4591b/kelM342QfO.json'
       ];
       sceneActors.replaceChildren(...containers);
-      if (window.lottie) {
-        skyBirdAnimations = containers.map((container, i) => {
-          const animation = window.lottie.loadAnimation({
-            container,
-            renderer: 'svg',
-            loop: true,
-            autoplay: true,
-            path: paths[i],
-            rendererSettings: { preserveAspectRatio: 'xMidYMid meet', progressiveLoad: true }
+      skyBirdAnimations = [];
+      containers.forEach((container, i) => {
+        startLottie(container, paths[i], stage.id, 'Sky bird ' + (i + 1), 'xMidYMid meet')
+          .then(animation => {
+            if (!animation) return;
+            if (journeyScene.dataset.stage === stage.id) skyBirdAnimations.push(animation);
+            else animation.destroy();
           });
-          animation.addEventListener('data_failed', () => {
-            console.error('Could not load Sky bird animation ' + (i + 1) + '.');
-          });
-          return animation;
-        });
-      } else {
-        console.error('The Lottie player did not load; Sky wildlife animations are unavailable.');
-      }
+      });
     } else {
       sceneActors.classList.remove('earth-scene', 'sky-scene');
       sceneActors.replaceChildren();
@@ -512,9 +606,6 @@ function renderJourney(movement) {
   const direction = movement === 'up' ? 'Rising' : movement === 'down' ? 'Descending'
     : movement === 'steady' ? 'Holding steady' : 'Judgement begins here';
   journeyStatus.textContent = stage.name + ' · ' + direction;
-  journeyScene.classList.remove('arrive');
-  void journeyScene.offsetWidth;
-  journeyScene.classList.add('arrive');
 }
 
 function moveJourney(agreePct) {

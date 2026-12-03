@@ -35,9 +35,10 @@ The server accepts either a `sessions.day` column or the earlier
 Each round starts on Earth. The player's rounded share of their chosen answer
 moves the scene one step up when above 50%, one step down when below 50%, and
 not at all at 50%. The seven-step paths end at Heaven or Hell. Background
-scenes use CSS gradients and orb artwork. Earth uses the supplied walking-tiger
-Lottie animation, and Sky uses two Lottie-hosted bird animations. The player is
-installed with npm; the animation JSON is loaded from Lottie Host.
+scenes use cross-faded CSS gradient backgrounds. Earth uses the supplied
+walking-tiger Lottie animation, and Sky uses two Lottie-hosted bird animations.
+The Lottie player is loaded only when one of those scenes is first shown; the
+animation JSON is fetched from Lottie Host.
 
 ## API and query shape
 

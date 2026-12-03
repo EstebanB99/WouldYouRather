@@ -1,5 +1,5 @@
 {
-  "name": "wild-world-would-you-rather",
+  "name": "would-you-rather",
   "version": "1.0.0",
   "private": true,
   "description": "Earth- and wildlife-themed Would You Rather game with a TiDB API.",
