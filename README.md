@@ -1,4 +1,4 @@
-# Wild World Would You Rather
+# Would You Rather
 
 The HTML game runs locally from a `file://` URL with simulated data. The Node
 server serves the same page and provides a same-origin API backed by TiDB when
@@ -30,15 +30,14 @@ configuration or browser-exposed database credentials are needed.
 The server accepts either a `sessions.day` column or the earlier
 `sessions.submitted_at` schema and validates required table columns at startup.
 
-## Journey scenes
+## Judgement scenes
 
 Each round starts on Earth. The player's rounded share of their chosen answer
 moves the scene one step up when above 50%, one step down when below 50%, and
 not at all at 50%. The seven-step paths end at Heaven or Hell. Background
-scenes and ambient animal/celestial animations are local CSS artwork. Earth
-uses the supplied walking-tiger Lottie animation; the Lottie player is installed
-with npm, while the animation JSON is loaded from its Lottie-host URL. Other
-levels remain unchanged.
+scenes use CSS gradients and orb artwork. Earth uses the supplied walking-tiger
+Lottie animation, and Sky uses two Lottie-hosted bird animations. The player is
+installed with npm; the animation JSON is loaded from Lottie Host.
 
 ## API and query shape
 

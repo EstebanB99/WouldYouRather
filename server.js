@@ -205,7 +205,7 @@ async function start() {
   sessionsHaveDayColumn = columnNames.has('day');
   console.log(`Session dates use the ${sessionsHaveDayColumn ? 'day' : 'submitted_at'} column.`);
   await pool.query('SELECT 1');
-  app.listen(port, () => console.log(`Wild World server listening on port ${port}`));
+  app.listen(port, () => console.log(`Would You Rather server listening on port ${port}`));
 }
 
 start().catch(async error => {
