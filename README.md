@@ -30,6 +30,16 @@ configuration or browser-exposed database credentials are needed.
 The server accepts either a `sessions.day` column or the earlier
 `sessions.submitted_at` schema and validates required table columns at startup.
 
+## Journey scenes
+
+Each round starts on Earth. The player's rounded share of their chosen answer
+moves the scene one step up when above 50%, one step down when below 50%, and
+not at all at 50%. The seven-step paths end at Heaven or Hell. Background
+scenes and ambient animal/celestial animations are local CSS artwork. Earth
+uses the supplied walking-tiger Lottie animation; the Lottie player is installed
+with npm, while the animation JSON is loaded from its Lottie-host URL. Other
+levels remain unchanged.
+
 ## API and query shape
 
 - `GET /api/game?limit=7` returns active questions and today's first-visitor

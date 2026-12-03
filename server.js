@@ -168,6 +168,10 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'Would You Rather.html'));
 });
 
+app.get('/node_modules/lottie-web/build/player/lottie.min.js', (req, res) => {
+  res.sendFile(require.resolve('lottie-web/build/player/lottie.min.js'));
+});
+
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found.' });
 });
