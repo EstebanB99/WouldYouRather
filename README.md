@@ -36,9 +36,11 @@ Each round starts on Earth. The player's rounded share of their chosen answer
 moves the scene one step up when above 50%, one step down when below 50%, and
 not at all at 50%. The seven-step paths end at Heaven or Hell. Background
 scenes use cross-faded CSS gradient backgrounds. Earth uses the supplied
-walking-tiger Lottie animation, and Sky uses two Lottie-hosted bird animations.
-The Lottie player is loaded only when one of those scenes is first shown; the
-animation JSON is fetched from Lottie Host.
+walking-tiger Lottie animation, Sky uses two Lottie-hosted bird animations, and
+Moon uses a Lottie-hosted moon-and-astronaut animation. Mercury uses a
+Lottie-hosted starfield with an animated UFO. The Lottie player is loaded only
+when an animated scene is first shown; animation JSON is fetched from Lottie
+Host.
 
 ## API and query shape
 

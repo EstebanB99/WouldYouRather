@@ -36,14 +36,20 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);
 .scene-terrain-layer.is-active{opacity:1}
 .scene-actors{position:absolute;display:none;pointer-events:none}
 .scene-actors.earth-scene{display:block;left:0;right:0;top:auto;bottom:10%;height:min(38vh,320px)}
-.earth-animal-animation{position:absolute;left:50%;bottom:-18%;width:min(88vw,1050px);aspect-ratio:3000/1080;
+.earth-animal-animation{position:absolute;left:50%;bottom:-10%;width:min(70vw,900px);aspect-ratio:3000/1080;
   transform:translate3d(-50%,0,0);pointer-events:none}
 .earth-animal-animation svg{display:block;width:100%;height:100%;overflow:hidden}
 .scene-actors.sky-scene{display:block;inset:0}
 .sky-bird-animation{position:absolute;pointer-events:none}
 .sky-bird-animation svg{display:block;width:100%;height:100%;overflow:visible}
-.sky-bird-one{left:8%;top:10%;width:clamp(150px,36vw,460px);aspect-ratio:16/9;animation:sky-bird-drift 8s ease-in-out infinite}
-.sky-bird-two{right:10%;top:26%;width:clamp(92px,17vw,210px);aspect-ratio:636/595;animation:sky-bird-drift 6s ease-in-out -2s infinite}
+.sky-bird-one{left:max(8px,calc(50% - 660px));top:24%;width:clamp(150px,15vw,240px);aspect-ratio:16/9;animation:sky-bird-drift 8s ease-in-out infinite}
+.sky-bird-two{right:max(8px,calc(50% - 660px));top:38%;width:clamp(100px,12vw,190px);aspect-ratio:636/595;animation:sky-bird-drift 6s ease-in-out -2s infinite}
+.scene-actors.moon-scene{display:block;inset:0}
+.moon-animation{position:absolute;left:50%;bottom:5%;width:min(30vw,340px);aspect-ratio:16/9;
+  transform:translate3d(-50%,0,0);pointer-events:none}
+.scene-actors.mercury-scene{display:block;inset:0}
+.mercury-animation{position:absolute;left:50%;top:33%;width:max(100vw,150vh);aspect-ratio:3/2;
+  transform:translate3d(-50%,0,0);pointer-events:none}
 @keyframes sky-bird-drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 #app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;max-width:1200px;margin:0 auto;padding:24px}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;
@@ -71,7 +77,8 @@ h1{font-size:1.25rem;font-weight:800;margin:0;letter-spacing:-.01em;color:var(--
 main{flex:1;min-height:0;display:flex;flex-direction:column}
 .lead{align-self:flex-start;font-size:clamp(1.6rem,4.5vw,2.6rem);font-weight:800;letter-spacing:-.02em;
   margin:0 0 16px;padding:10px 18px;border-radius:999px;background:rgba(243,240,229,.97);color:var(--surface-ink)}
-.choices{flex:1;min-height:0;max-height:min(58vh,480px);display:grid;grid-template-columns:1fr 1fr;gap:16px;position:relative}
+.choices{flex:0 1 auto;width:min(100%,860px);height:min(40vh,380px);min-height:0;max-height:min(40vh,380px);
+  display:grid;grid-template-columns:1fr 1fr;gap:16px;position:relative;margin:0 auto}
 .choice{position:relative;overflow:hidden;border:1px solid rgba(32,53,43,.12);border-radius:24px;padding:clamp(18px,3vw,34px);cursor:pointer;text-align:left;
   font:inherit;font-size:clamp(1.15rem,2.4vw,1.8rem);font-weight:800;line-height:1.28;letter-spacing:-.01em;
   display:flex;flex-direction:column;justify-content:center;gap:8px;transition:transform .15s,opacity .25s,filter .25s,box-shadow .2s}
@@ -131,12 +138,19 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
   header{align-items:flex-start}
   h1{font-size:1rem}
   .hud{gap:8px}
-  .choices{grid-template-columns:1fr;grid-template-rows:1fr 1fr;max-height:min(62vh,460px)}
+  .choices{width:calc(100% - 96px);height:min(36vh,360px);max-height:min(36vh,360px);
+    grid-template-columns:1fr;grid-template-rows:1fr 1fr}
   .choice{border-radius:20px;padding:18px 20px;font-size:1.15rem}
   .pct{font-size:3rem}
   .or{width:52px;height:52px}
-  .sky-bird-one{left:1%;top:10%;width:clamp(140px,54vw,300px)}
-  .sky-bird-two{right:4%;top:26%;width:clamp(86px,26vw,148px)}
+  .sky-bird-one{left:auto;right:16px;top:12%;width:clamp(110px,24vw,150px)}
+  .sky-bird-two{left:50%;right:auto;top:auto;bottom:18%;translate:-50% 0;width:clamp(90px,18vw,120px)}
+  .moon-animation{bottom:8%;width:min(100vw,390px)}
+}
+@media (min-width:701px) and (max-width:1000px){
+  .choices{width:min(100%,740px);height:min(38vh,360px);max-height:min(38vh,360px)}
+  .sky-bird-one{left:8px;top:24%;width:clamp(140px,18vw,180px)}
+  .sky-bird-two{right:8px;top:38%;width:clamp(100px,13vw,140px)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -398,6 +412,8 @@ const sceneHorizon = document.getElementById('scene-horizon');
 let questions = [], index = 0, answers = [], sessionId = '', isDecider = false, journeyStep = 0;
 let earthAnimalAnimation = null;
 let skyBirdAnimations = [];
+let moonAnimation = null;
+let mercuryAnimation = null;
 let lottiePlayerPromise = null;
 
 const el = (tag, cls, text) => {
@@ -423,13 +439,13 @@ const ASCENT_SCENES = [
   },
   {
     id: 'moon', name: 'Moon',
-    sky: 'linear-gradient(180deg,#101827,#28344a 72%,#485063)',
-    terrain: 'linear-gradient(180deg,#89909a,#454b57)'
+    sky: 'linear-gradient(180deg,#121a34 0%,#263858 58%,#5a5d77 100%)',
+    terrain: 'linear-gradient(180deg,rgba(112,114,142,.76),rgba(48,52,79,.94))'
   },
   {
     id: 'mercury', name: 'Mercury',
-    sky: 'linear-gradient(180deg,#25232a,#51464a 70%,#986649)',
-    terrain: 'linear-gradient(180deg,#a68166,#59463f)'
+    sky: 'linear-gradient(180deg,#101726 0%,#1d3150 25%,#24134a 33%,#24134a 45%,#286c78 100%)',
+    terrain: 'linear-gradient(180deg,rgba(46,102,120,.32),rgba(16,35,60,.75))'
   },
   {
     id: 'sun', name: 'Sun',
@@ -562,8 +578,16 @@ function renderJourney(movement) {
     }
     skyBirdAnimations.forEach(animation => animation.destroy());
     skyBirdAnimations = [];
+    if (moonAnimation) {
+      moonAnimation.destroy();
+      moonAnimation = null;
+    }
+    if (mercuryAnimation) {
+      mercuryAnimation.destroy();
+      mercuryAnimation = null;
+    }
     if (stage.id === 'earth') {
-      sceneActors.classList.remove('sky-scene');
+      sceneActors.classList.remove('sky-scene', 'moon-scene', 'mercury-scene');
       sceneActors.classList.add('earth-scene');
       const animationContainer = el('div', 'earth-animal-animation');
       sceneActors.replaceChildren(animationContainer);
@@ -578,7 +602,7 @@ function renderJourney(movement) {
         else if (animation) animation.destroy();
       });
     } else if (stage.id === 'sky') {
-      sceneActors.classList.remove('earth-scene');
+      sceneActors.classList.remove('earth-scene', 'moon-scene', 'mercury-scene');
       sceneActors.classList.add('sky-scene');
       const containers = [
         el('div', 'sky-bird-animation sky-bird-one'),
@@ -598,8 +622,40 @@ function renderJourney(movement) {
             else animation.destroy();
           });
       });
+    } else if (stage.id === 'moon') {
+      sceneActors.classList.remove('earth-scene', 'sky-scene', 'mercury-scene');
+      sceneActors.classList.add('moon-scene');
+      const animationContainer = el('div', 'moon-animation');
+      sceneActors.replaceChildren(animationContainer);
+      startLottie(
+        animationContainer,
+        'https://lottie.host/951ef350-a440-4d15-b758-d443acdb0dff/jO6wQOkJQI.json',
+        stage.id,
+        'Moon surface',
+        'xMidYMid meet'
+      ).then(animation => {
+        if (animation && journeyScene.dataset.stage === stage.id) moonAnimation = animation;
+        else if (animation) animation.destroy();
+      });
+    } else if (stage.id === 'mercury') {
+      sceneActors.classList.remove('earth-scene', 'sky-scene', 'moon-scene');
+      sceneActors.classList.add('mercury-scene');
+      const animationContainer = el('div', 'mercury-animation');
+      sceneActors.replaceChildren(animationContainer);
+      startLottie(
+        animationContainer,
+        'https://lottie.host/fc422092-c018-4e1e-af7e-4baf06951e16/VqBKT0ozmk.json',
+        stage.id,
+        'Mercury UFO',
+        'xMidYMid meet'
+      ).then(animation => {
+        if (animation && journeyScene.dataset.stage === stage.id) {
+          animation.goToAndPlay(125, true);
+          mercuryAnimation = animation;
+        } else if (animation) animation.destroy();
+      });
     } else {
-      sceneActors.classList.remove('earth-scene', 'sky-scene');
+      sceneActors.classList.remove('earth-scene', 'sky-scene', 'moon-scene', 'mercury-scene');
       sceneActors.replaceChildren();
     }
   }
